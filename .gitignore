@@ -1,0 +1,5 @@
+node_modules/
+_smoke-out/
+*.log
+.env*
+*.state.json

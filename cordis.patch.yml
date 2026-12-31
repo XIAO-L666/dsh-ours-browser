@@ -1,0 +1,14 @@
+- insert:
+    - id: browser-ours
+      name: dsh-ours-browser
+      config:
+        headless: true
+        # channel: chrome
+        # viewport: { width: 1280, height: 800 }
+        # defaultAuthProfile: work
+        # authProfiles:
+        #   work:
+        #     allowedDomains: [example.org]
+        #     storageStatePath: 'D:\private\work.state.json'
+        #     persistState: false
+        # allowPrivateHosts: false
