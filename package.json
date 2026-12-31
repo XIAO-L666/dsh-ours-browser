@@ -1,6 +1,6 @@
 {
   "name": "dsh-ours-browser",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Session-scoped browser tools for DeepSeek Harness",
   "license": "MIT",
   "type": "module",

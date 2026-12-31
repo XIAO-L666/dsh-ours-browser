@@ -85,15 +85,35 @@ export async function gate(config, url, name = config.defaultAuthProfile) {
   return { profile, name }
 }
 
+function applies(c, host) {
+  return (
+    c.domain === host ||
+    (typeof c.domain === 'string' &&
+      c.domain.startsWith('.') &&
+      (host === c.domain.slice(1) || host.endsWith(c.domain)))
+  )
+}
+function originHost(o) {
+  try {
+    return parseURL(o.origin).hostname
+  } catch {
+    return null
+  }
+}
 // Keep only state applicable to this host, even for a shared multi-site file.
 function scoped(state, host) {
-  const cookies = state.cookies.filter(
-    (c) =>
-      c.domain === host ||
-      (c.domain.startsWith('.') && (host === c.domain.slice(1) || host.endsWith(c.domain))),
-  )
-  const origins = state.origins.filter((o) => parseURL(o.origin).hostname === host)
-  return { cookies, origins }
+  return {
+    cookies: (state.cookies ?? []).filter((c) => applies(c, host)),
+    origins: (state.origins ?? []).filter((o) => originHost(o) === host),
+  }
+}
+// Replace only this host's state on write-back; keep entries for other hosts in a shared file.
+export function merge(existing, state, host) {
+  const fresh = scoped(state, host)
+  return {
+    cookies: [...(existing.cookies ?? []).filter((c) => !applies(c, host)), ...fresh.cookies],
+    origins: [...(existing.origins ?? []).filter((o) => originHost(o) !== host), ...fresh.origins],
+  }
 }
 export async function readState(profile, host) {
   try {
@@ -115,7 +135,13 @@ export async function persist(t, config) {
   const path = t.profile.storageStatePath
   const tmp = path + '.' + randomUUID() + '.tmp'
   try {
-    const state = scoped(await t.context.storageState(), t.host)
+    let existing = { cookies: [], origins: [] }
+    try {
+      existing = JSON.parse(await readFile(path, 'utf8'))
+    } catch (e) {
+      if (e.code !== 'ENOENT') throw e
+    }
+    const state = merge(existing, await t.context.storageState(), t.host)
     await mkdir(dirname(path), { recursive: true })
     await writeFile(tmp, JSON.stringify(state), { flag: 'wx', mode: 0o600 })
     await rename(tmp, path)
@@ -130,7 +156,7 @@ export function redact(value, state, structured = false) {
     [
       ...state.cookies.map((c) => c.value),
       ...state.origins.flatMap((o) => o.localStorage.map((s) => s.value)),
-    ].filter(Boolean),
+    ].filter((v) => typeof v === 'string' && v.length >= 8),
   )
   function clean(s) {
     s = s.replace(

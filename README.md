@@ -9,7 +9,7 @@
 先停用其他注册 `browser_call` 的插件。两个实现同时启用可能造成工具重名。
 
 - **本地目录**　在仓库运行 `npm ci`，在 DSH 插件管理中添加本地目录，选择本包根目录，启用 bundle。确认安装目录能解析 playwright-core。
-- **npm 发布后**　在 DSH 插件管理中按 npm 包名 `dsh-ours-browser` 安装。手工维护 profile 时可在该 profile 运行 `npm install dsh-ours-browser@0.1.0`，再将包名加入 package.json 的 `dsh.profile.bundles`。
+- **npm 发布后**　在 DSH 插件管理中按 npm 包名 `dsh-ours-browser` 安装。手工维护 profile 时可在该 profile 运行 `npm install dsh-ours-browser@0.1.1`，再将包名加入 package.json 的 `dsh.profile.bundles`。
 - **手工本地部署（探针已验证）**　将包复制到 profile 内的 `vendor/dsh-ours-browser`，在副本执行 `npm ci`。在 profile 的 dependencies 加 `"dsh-ours-browser": "link:./vendor/dsh-ours-browser"`，在其 node_modules 建立同名联接指向副本，再把包名加入 bundles。Windows 直接联接到 profile 外的源码目录可能导致宿主包解析失败。
 
 bundle 已通过 `cordis.patch.yml` 插入 `browser-ours`。只需修改配置时在 profile 的 cordis.patch.yml 覆盖该 id，保留其他行。覆盖会替换整段 config。若只做手工 insert，可使用仓库的 patch，避免与 bundle 重复插入。
